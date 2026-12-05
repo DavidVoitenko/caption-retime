@@ -169,6 +169,56 @@ def test_spans_preserve_devanagari_and_decomposed_letters() -> None:
     assert result.captions[1].text == " पूरी"
 
 
+@pytest.mark.parametrize(
+    ("transcript", "words"),
+    [
+        ("او کتاب‌ها را می‌خواند.", ("او", "کتابها", "را", "میخواند")),
+        ("यह क्‍षेत्र सुरक्षित है।", ("यह", "क्षेत्र", "सुरक्षित", "है")),
+    ],
+)
+def test_join_controls_do_not_split_words(transcript, words) -> None:
+    result = force_align_captions_v1(transcript, _asr(*words))
+
+    assert result.canonicalWordCount == result.exactMatchCount == len(words)
+    assert "".join(caption.text for caption in result.captions) == transcript
+
+
+@pytest.mark.parametrize(
+    ("transcript", "words"),
+    [
+        ("今天很暖和。", ("今天", "很", "暖和")),
+        ("今日は晴れている。", ("今日は", "晴れ", "て", "いる")),
+    ],
+)
+def test_unspaced_transcript_matches_differently_segmented_asr(transcript, words):
+    result = force_align_captions_v1(transcript, _asr(*words))
+
+    assert result.exactMatchCount == len(transcript) - 1
+    assert "".join(caption.text for caption in result.captions) == transcript
+    assert result.captions[len(words[0]) - 1].endMs == 400
+    assert result.captions[len(words[0])].startMs == 400
+    assert result.captions[-1].endMs == 400 * len(words)
+
+
+def test_halfwidth_voiced_mark_stays_with_its_kana() -> None:
+    result = force_align_captions_v1("ｶﾞｸ。", _asr("ガ", "ク"))
+
+    assert result.exactMatchCount == 2
+    assert [caption.text for caption in result.captions] == ["ｶﾞ", "ｸ。"]
+
+
+def test_fuzzy_gap_uses_closest_word_when_asr_inserts_a_token() -> None:
+    result = force_align_captions_v1(
+        "The revised colour format works today.",
+        _asr("the", "revised", "color", "caller", "format", "works", "today"),
+    )
+
+    assert result.matchedWordCount == 6
+    assert result.exactMatchCount == 5
+    assert result.captions[2].text == " colour"
+    assert (result.captions[2].startMs, result.captions[2].endMs) == (800, 1_200)
+
+
 def test_observed_word_intervals_leave_a_silent_pause() -> None:
     result = force_align_captions_v1(
         "First. Last.",

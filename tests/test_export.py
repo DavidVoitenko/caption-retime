@@ -89,6 +89,14 @@ class ExportTests(TestCase):
             "2\n00:00:00,002 --> 00:00:00,003\nTwo\n",
         )
 
+    def test_rejects_nul_that_media_readers_may_truncate(self):
+        for formatter in (format_srt, format_vtt):
+            with (
+                self.subTest(formatter=formatter),
+                self.assertRaisesRegex(ValueError, "NUL character"),
+            ):
+                formatter([Word("Good\x00bye.", 0, 100)])
+
     def test_reports_invalid_timings_and_non_displayable_text(self):
         for formatter in (format_srt, format_vtt):
             for captions in ([], [Word(" \u00a0\n\u200b\u2066", 0, 100)]):

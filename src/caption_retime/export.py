@@ -89,6 +89,10 @@ def _group(captions: Sequence[WordCaption]) -> list[_Cue]:
         fragment = caption.text
         if not fragment:
             continue
+        if "\x00" in fragment:
+            raise ValueError(
+                "SRT and WebVTT subtitle text cannot contain a NUL character."
+            )
         if active is not None:
             combined = active.text + fragment
             if (

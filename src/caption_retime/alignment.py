@@ -12,16 +12,27 @@ import json
 import math
 import unicodedata
 from collections.abc import Iterator, Mapping, Sequence
-from itertools import pairwise
+from itertools import chain, pairwise
 from typing import Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CAPTION_ALIGNMENT_V1 = "caption-retime-alignment.v1"
 _JOINERS = frozenset("-'’ʼ‐‑‒–—―")
+_JOIN_CONTROLS = frozenset("\u200c\u200d")
+_HALFWIDTH_KANA_MARKS = frozenset("\uff9e\uff9f")
+_HAN_AND_KANA_NAMES = (
+    "CJK UNIFIED IDEOGRAPH",
+    "CJK COMPATIBILITY IDEOGRAPH",
+    "HIRAGANA ",
+    "KATAKANA ",
+    "HALFWIDTH KATAKANA ",
+    "IDEOGRAPHIC ITERATION MARK",
+)
 _MAX_TRANSCRIPT_CHARS = 1_000_000
 _MAX_ASR_CAPTIONS = 50_000
 _MAX_DP_CELLS = 4_000_000
+_MAX_FUZZY_CELLS = 4_000_000
 _EPSILON = 1e-6
 
 
@@ -56,6 +67,7 @@ class AsrRemotionWordCaptionV1(_ClosedModel):
     endMs: float = Field(gt=0)
     timestampMs: float | None = Field(default=None, ge=0)
     confidence: float | None = Field(default=None, ge=0, le=1)
+    pageBreakAfter: bool = False
 
     @model_validator(mode="after")
     def _bounds(self) -> AsrRemotionWordCaptionV1:
@@ -134,17 +146,32 @@ def _is_word_base(character: str) -> bool:
 
 def _word_spans(text: str) -> Iterator[tuple[int, int]]:
     start = None
+    separate_character = False
     for index, character in enumerate(text):
+        if character in _HALFWIDTH_KANA_MARKS:
+            continue
         if _is_word_base(character):
+            is_han_or_kana = unicodedata.name(character, "").startswith(
+                _HAN_AND_KANA_NAMES
+            )
+            # Chinese and Japanese ASR may use different boundaries within
+            # the same unspaced text. Match Han and kana one character at a time.
             if start is None:
                 start = index
+            elif separate_character or is_han_or_kana:
+                yield start, index
+                start = index
+            separate_character = is_han_or_kana
             continue
         if start is None:
             continue
-        if unicodedata.category(character).startswith("M"):
+        if character in _JOIN_CONTROLS or unicodedata.category(character).startswith(
+            "M"
+        ):
             continue
         if (
             character in _JOINERS
+            and not separate_character
             and index + 1 < len(text)
             and _is_word_base(text[index + 1])
         ):
@@ -275,7 +302,10 @@ def _asr_words(captions: Sequence[object]) -> tuple[_AsrWord, ...]:
 
 
 def _edit_alignment(
-    canonical: Sequence[_CanonicalWord], asr: Sequence[_AsrWord]
+    canonical: Sequence[_CanonicalWord],
+    asr: Sequence[_AsrWord],
+    *,
+    minimum_match_similarity: float | None = None,
 ) -> tuple[tuple[int | None, int | None], ...]:
     rows = len(canonical)
     columns = len(asr)
@@ -287,16 +317,24 @@ def _edit_alignment(
     if rows * columns > _MAX_DP_CELLS:
         _reject("alignment-input-too-large")
 
-    previous = list(range(columns + 1))
+    # In a fuzzy gap, maximize the number of accepted pairs first and use
+    # similarity to choose among paths with the same number of pairs.
+    similarity_divisor = min(rows, columns) + 1
+    previous: list[int | float] = list(range(columns + 1))
     moves = [bytearray([2] * (columns + 1))]
     moves[0][0] = 0
     for row in range(1, rows + 1):
-        current = [row] + [0] * columns
+        current: list[int | float] = [row] + [0] * columns
         current_moves = bytearray(columns + 1)
         current_moves[0] = 1
         left_word = canonical[row - 1].normalised
         for column in range(1, columns + 1):
-            substitution = 0 if left_word == asr[column - 1].normalised else 2
+            right_word = asr[column - 1].normalised
+            substitution: int | float = 0 if left_word == right_word else 2
+            if substitution and minimum_match_similarity is not None:
+                similarity = _word_similarity(left_word, right_word)
+                if similarity + _EPSILON >= minimum_match_similarity:
+                    substitution = -similarity / similarity_divisor
             candidates = (
                 (previous[column - 1] + substitution, 0),
                 (previous[column] + 1, 1),
@@ -347,6 +385,56 @@ def _word_similarity(left: str, right: str) -> float:
             )
         previous = current
     return max(0.0, 1.0 - previous[-1] / max(len(left), len(right)))
+
+
+def _word_anchors(
+    canonical: Sequence[_CanonicalWord],
+    asr: Sequence[_AsrWord],
+    minimum_match_similarity: float,
+) -> Iterator[tuple[int, int, float]]:
+    path = _edit_alignment(canonical, asr)
+    remaining_fuzzy_cells = _MAX_FUZZY_CELLS
+    left_start = right_start = 0
+    fallback_pairs: list[tuple[int, int]] = []
+    for left, right in chain(path, ((len(canonical), len(asr)),)):
+        if left is None or right is None:
+            continue
+        at_end = left == len(canonical)
+        if not at_end and canonical[left].normalised != asr[right].normalised:
+            fallback_pairs.append((left, right))
+            continue
+
+        # Compare alternatives only between exact anchors. Bound the total
+        # character comparisons and keep the original path in larger gaps.
+        if left > left_start and right > right_start:
+            left_gap = canonical[left_start:left]
+            right_gap = asr[right_start:right]
+            cells = sum(len(word.normalised) for word in left_gap) * sum(
+                len(word.normalised) for word in right_gap
+            )
+            pairs: Iterator[tuple[int, int]] = iter(fallback_pairs)
+            if cells <= remaining_fuzzy_cells:
+                remaining_fuzzy_cells -= cells
+                gap_path = _edit_alignment(
+                    left_gap,
+                    right_gap,
+                    minimum_match_similarity=minimum_match_similarity,
+                )
+                pairs = (
+                    (left_start + i, right_start + j)
+                    for i, j in gap_path
+                    if i is not None and j is not None
+                )
+            for i, j in pairs:
+                similarity = _word_similarity(
+                    canonical[i].normalised, asr[j].normalised
+                )
+                if similarity + _EPSILON >= minimum_match_similarity:
+                    yield i, j, similarity
+        if not at_end:
+            yield left, right, 1.0
+        left_start, right_start = left + 1, right + 1
+        fallback_pairs.clear()
 
 
 def _timed_canonical_captions(
@@ -488,21 +576,7 @@ def force_align_captions_v1(
 
     canonical = _canonical_words(canonical_transcript)
     asr = _asr_words(asr_captions)
-    path = _edit_alignment(canonical, asr)
-    paired = (
-        (
-            canonical_index,
-            asr_index,
-            _word_similarity(
-                canonical[canonical_index].normalised, asr[asr_index].normalised
-            ),
-        )
-        for canonical_index, asr_index in path
-        if canonical_index is not None and asr_index is not None
-    )
-    anchors = tuple(
-        item for item in paired if item[2] + _EPSILON >= minimum_match_similarity
-    )
+    anchors = tuple(_word_anchors(canonical, asr, minimum_match_similarity))
     if not anchors:
         _reject("alignment-poor-coverage")
     canonical_coverage = len(anchors) / len(canonical)

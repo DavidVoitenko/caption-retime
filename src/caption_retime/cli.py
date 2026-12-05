@@ -53,7 +53,9 @@ def _whisper_ms(value: object) -> float:
     return float(value) * 1_000
 
 
-def _whisper_words(words: list[Any]) -> list[dict[str, Any]]:
+def _whisper_words(
+    words: list[Any], *, is_whisperx: bool = False
+) -> list[dict[str, Any]]:
     captions = []
     for word in words:
         if not isinstance(word, dict) or not isinstance(word.get("word"), str):
@@ -73,6 +75,20 @@ def _whisper_words(words: list[Any]) -> list[dict[str, Any]]:
                 "confidence": word.get("probability", word.get("score")),
             }
         )
+    if is_whisperx:
+        # Nearest-neighbor interpolation can give an unscored WhisperX word
+        # another word's entire interval. Only the scored word supplies timing.
+        measured = {
+            (caption["startMs"], caption["endMs"])
+            for caption in captions
+            if caption["confidence"] is not None
+        }
+        captions = [
+            caption
+            for caption in captions
+            if caption["confidence"] is not None
+            or (caption["startMs"], caption["endMs"]) not in measured
+        ]
     if not captions:
         raise ValueError(
             "no timed words found; enable word timestamps in your transcriber"
@@ -90,7 +106,7 @@ def _timings(payload: object) -> list[Any]:
     if isinstance(payload.get("captions"), list):
         return payload["captions"]
     if isinstance(payload.get("word_segments"), list) and payload["word_segments"]:
-        return _whisper_words(payload["word_segments"])
+        return _whisper_words(payload["word_segments"], is_whisperx=True)
     segments = payload.get("segments")
     if not isinstance(segments, list):
         raise TypeError(
@@ -104,7 +120,10 @@ def _timings(payload: object) -> list[Any]:
         if not isinstance(items, list):
             raise TypeError("expected an array of words in each Whisper segment")
         words.extend(items)
-    return _whisper_words(words)
+    return _whisper_words(
+        words,
+        is_whisperx=any(isinstance(word, dict) and "score" in word for word in words),
+    )
 
 
 def _write_output(path: Path, content: str, *, force: bool) -> None:
@@ -139,9 +158,10 @@ def _write_output(path: Path, content: str, *, force: bool) -> None:
 
 
 def _same_file(first: Path, second: Path) -> bool:
-    return first.resolve() == second.resolve() or (
-        first.exists() and first.samefile(second)
-    )
+    try:
+        return first.samefile(second)
+    except FileNotFoundError:
+        return False
 
 
 def _write_stdout(text: str) -> None:
