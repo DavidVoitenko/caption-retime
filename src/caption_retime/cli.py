@@ -144,6 +144,17 @@ def _same_file(first: Path, second: Path) -> bool:
     )
 
 
+def _write_stdout(text: str) -> None:
+    buffer = getattr(sys.stdout, "buffer", None)
+    if buffer is not None and not sys.stdout.isatty():
+        # Keep redirected output in UTF-8 regardless of the console code page.
+        sys.stdout.flush()
+        buffer.write(text.encode("utf-8"))
+        buffer.flush()
+    else:
+        sys.stdout.write(text)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="caption-retime",
@@ -181,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.guide:
         guide = files("caption_retime.guides").joinpath(f"{args.guide}.txt")
-        print(guide.read_text(encoding="utf-8"), end="")
+        _write_stdout(guide.read_text(encoding="utf-8"))
         return 0
     if args.transcript is None or args.timings is None or args.output is None:
         parser.error("transcript, timings and --output are required")
@@ -225,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
         print(f"caption-retime: {exc}", file=sys.stderr)
         return 1
-    print(
-        f"{args.output}: {result.matchedWordCount}/{result.canonicalWordCount} words matched"
+    _write_stdout(
+        f"{args.output}: {result.matchedWordCount}/{result.canonicalWordCount} words matched\n"
     )
     return 0

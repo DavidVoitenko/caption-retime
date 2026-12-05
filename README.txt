@@ -40,11 +40,11 @@ Remotion JSON keeps the exact script when you concatenate the text fragments,
 including whitespace and line endings. SRT and WebVTT group words into cues
 and normalize display spacing. Some SRT players treat angle-bracket tags as
 formatting. Use WebVTT for literal display of those tags. Words missing from the
-automatic transcript get
-estimated times. Review these times before publishing. The command stops if the
-transcript and timings diverge too far. With large mismatched inputs, process
-each chapter separately. The tool expects existing timings for the same audio
-and language, so it cannot start from audio alone or generate translations.
+automatic transcript get estimated times. Review these times before publishing.
+The command stops if the transcript and timings diverge too far. With large
+mismatched inputs, process each chapter separately. The tool expects existing
+timings for the same audio and language, so it cannot start from audio alone
+or generate translations.
 
 Quick starts
 ------------
@@ -52,6 +52,7 @@ Quick starts
   caption-retime --guide es
 
 Available guides: en, ru, uk, es, pt, de, fr, it, pl, nl, sv, tr, hi, fil, id.
+Redirected command output uses UTF-8.
 See caption-retime --help for options. Use --force to replace an output file.
 
 Development

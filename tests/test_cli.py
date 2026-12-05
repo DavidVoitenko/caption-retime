@@ -1,5 +1,8 @@
 import errno
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -103,6 +106,25 @@ def test_each_guide_is_packaged(language, capsys):
     text = capsys.readouterr().out
     assert "caption-retime examples/script.txt examples/words.json -o demo.srt" in text
     assert "caption-retime --help" in text
+
+
+def test_redirected_stdout_can_write_unicode_on_a_legacy_code_page(tmp_path):
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252:strict"}
+    command = [sys.executable, "-m", "caption_retime"]
+    guide = subprocess.run(
+        [*command, "--guide", "ru"], env=env, capture_output=True, check=True
+    )
+    assert "Сохраните сценарий" in guide.stdout.decode("utf-8")
+
+    output = tmp_path / "субтитры.srt"
+    result = subprocess.run(
+        [*command, str(SAMPLE / "script.txt"), str(SAMPLE / "words.json"), "-o", str(output)],
+        env=env,
+        capture_output=True,
+        check=True,
+    )
+    assert "субтитры.srt: 6/7 words matched" in result.stdout.decode("utf-8")
+    assert output.is_file()
 
 
 def test_output_can_be_created_on_filesystems_without_hard_links(tmp_path, monkeypatch):
