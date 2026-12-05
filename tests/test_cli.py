@@ -25,7 +25,7 @@ def test_cli_accepts_whisper_and_writes_the_requested_format(
     if suffix == "json":
         assert "".join(
             item["text"] for item in json.loads(exported)
-        ) == transcript.read_text(encoding="utf-8")
+        ) == transcript.read_bytes().decode("utf-8")
     else:
         assert "The new API is ready!" in exported
 
