@@ -144,12 +144,15 @@ def _write_output(path: Path, content: str, *, force: bool) -> None:
                     exc, "winerror", None
                 ) not in {1, 50}:
                     raise
-                with temporary_path.open("rb") as source, path.open("xb") as output:
+                with temporary_path.open("rb") as source:
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
                     try:
-                        copyfileobj(source, output)
-                        output.flush()
+                        try:
+                            with os.fdopen(fd, "wb", closefd=False) as output:
+                                copyfileobj(source, output)
+                        finally:
+                            os.close(fd)
                     except BaseException:
-                        output.close()
                         path.unlink(missing_ok=True)
                         raise
     finally:

@@ -54,6 +54,8 @@ Quick starts
 Available guides: en, ru, uk, es, pt, de, fr, it, pl, nl, sv, tr, hi, fil, id.
 Redirected command output uses UTF-8.
 See caption-retime --help for options. Use --force to replace an output file.
+Caption Retime requests owner-only access for new files. On filesystems
+without POSIX permissions, access depends on the system and mount settings.
 
 Development
 -----------
@@ -61,3 +63,6 @@ Development
   python -m pytest
 
 MIT license. Written by Davyd Voitenko.
+
+The GitHub Actions python-source artifact is the distribution tarball. Its
+filesystem ownership and timestamps are normalized before upload.

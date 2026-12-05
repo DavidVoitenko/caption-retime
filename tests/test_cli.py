@@ -1,6 +1,7 @@
 import errno
 import json
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -211,7 +212,13 @@ def test_output_can_be_created_on_filesystems_without_hard_links(tmp_path, monke
     monkeypatch.setattr("caption_retime.cli.os.link", fail_link)
     output = tmp_path / "captions.vtt"
     args = [str(SAMPLE / "script.txt"), str(SAMPLE / "words.json"), "-o", str(output)]
-    assert main(args) == 0
+    previous_umask = os.umask(0o022)
+    try:
+        assert main(args) == 0
+    finally:
+        os.umask(previous_umask)
+    if os.name == "posix":
+        assert stat.S_IMODE(output.stat().st_mode) == 0o600
     assert output.read_text(encoding="utf-8").startswith("WEBVTT")
     assert main(args) == 1
     assert sorted(tmp_path.iterdir()) == [output]
