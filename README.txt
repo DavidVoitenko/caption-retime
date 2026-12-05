@@ -1,6 +1,12 @@
 CAPTION RETIME
 ==============
 
+Download the wheel or source archive from the latest release.
+  https://github.com/DavidVoitenko/caption-retime/releases/latest
+
+Read the full guides in 15 languages.
+  https://github.com/DavidVoitenko/caption-retime/tree/main/src/caption_retime/guides
+
 Your finished script, with timing from an existing speech transcript.
 
 Example
@@ -17,6 +23,9 @@ Install and try
 ---------------
 Requires Python 3.11 or later. Use an activated virtual environment if pip is
 managed by your operating system.
+To install a downloaded wheel, use `python -m pip install ./FILE.whl`.
+Replace FILE.whl with the downloaded filename.
+The repository and source archive contain the example files.
 
   git clone https://github.com/DavidVoitenko/caption-retime.git
   cd caption-retime
@@ -53,6 +62,7 @@ Quick starts
 
 Available guides: en, ru, uk, es, pt, de, fr, it, pl, nl, sv, tr, hi, fil, id.
 Redirected command output uses UTF-8.
+Create the output directory before running. The -o argument is required.
 See caption-retime --help for options. Use --force to replace an output file.
 Caption Retime requests owner-only access for new files. On filesystems
 without POSIX permissions, access depends on the system and mount settings.

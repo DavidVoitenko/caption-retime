@@ -1,14 +1,22 @@
-Untertitel-Timing anpassen
+Untertitel zeitlich anpassen
+============================
 
-Behalte Wortlaut, Zeichensetzung und Rechtschreibung eines fertigen Skripts bei und verwende die Wortzeitstempel eines vorhandenen Sprachtranskripts erneut. Alles läuft lokal. Skript und Aufnahme müssen in derselben Sprache sein. Dieses Tool transkribiert weder Audio noch übersetzt es Text.
+Verwenden Sie Ihr finales Skript als Untertiteltext und Wortzeitmarken aus einem vorhandenen Sprachtranskript. Nach der Installation läuft der Befehl lokal und benötigt weder Modell noch Konto.
 
-1. Speichere dein Skript als UTF-8-Text. Beschaffe eine Whisper- oder WhisperX-JSON-Datei mit Wortzeitstempeln in Sekunden oder eine Remotion-Caption-JSON-Datei mit Zeitangaben in Millisekunden.
-2. Führe aus: caption-retime script.txt words.json -o captions.srt
-3. Verwende .vtt für WebVTT oder .json für Remotion. Importiere die Datei in deinen Editor und überprüfe alle geschätzten Zeitangaben.
+Installieren und ausprobieren
+-----------------------------
+Erfordert Python 3.11 oder neuer. Installieren Sie in einer virtuellen Umgebung mit `python -m pip install .` aus einem Klon oder entpackten Quellarchiv. Ein heruntergeladenes Wheel installieren Sie mit `python -m pip install ./FILE.whl`. Beispiele finden Sie im Quellarchiv und Repository.
 
-Probiere das Beispiel aus einem geklonten Repository aus:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Das Tool schätzt die Zeitangaben für fehlende Wörter zwischen nahe beieinanderliegenden Treffern. Wenn Skript und Transkript zu stark voneinander abweichen, wird der Vorgang ohne eine Untertiteldatei zu schreiben beendet. Führe das Tool bei langen Projekten für jedes Kapitel separat aus.
+Eigene Dateien verwenden
+------------------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Installation und vollständige Befehlsoptionen: siehe README.txt und caption-retime --help.
+Verwenden Sie UTF-8 für Ihr Skript. Whisper- und WhisperX-Wortzeiten sind in Sekunden angegeben; Remotion Caption JSON verwendet Millisekunden. Beide Eingaben müssen derselben Aufnahme und Sprache entsprechen. Erstellen Sie das Ausgabeverzeichnis vorher. Verwenden Sie `--force` nur, um eine vorhandene Ausgabedatei zu ersetzen.
+
+Vor der Ausgabe prüfen
+----------------------
+Remotion JSON enthält das exakte Skript, wenn Sie seine Textfragmente zusammenfügen. SRT und WebVTT gruppieren Wörter in Anzeigecues. Prüfen Sie geschätzte Zeitmarken. Bei zu vielen Abweichungen richten Sie ein kürzeres Kapitel aus und gleichen das Skript mit dem Audio ab. `caption-retime --help` zeigt alle Optionen.

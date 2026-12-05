@@ -1,14 +1,22 @@
-Justera undertexternas tidsangivelser
+Caption Retime
+==============
 
-Behåll formuleringen, interpunktionen och stavningen i ett färdigt manus och återanvänd tidsstämplar för ord från en befintlig taltranskription. Allt körs lokalt. Manuset och inspelningen måste vara på samma språk. Verktyget transkriberar inte ljud och översätter inte text.
+Använd ditt färdiga manus som undertexttext och ordtider från en befintlig taltranskription. När verktyget har installerats körs kommandot lokalt och kräver ingen modell eller något konto.
 
-1. Spara manuset som UTF-8-text. Skaffa en Whisper- eller WhisperX-JSON-fil med tidsstämplar per ord i sekunder, eller en Remotion Caption-JSON-fil med tider i millisekunder.
-2. Kör: caption-retime script.txt words.json -o captions.srt
-3. Använd .vtt för WebVTT eller .json för Remotion. Importera filen i redigeringsprogrammet och granska uppskattade tider.
+Installera och prova
+--------------------
+Kräver Python 3.11 eller senare. I en virtuell miljö använder du `python -m pip install .` från en klon eller ett uppackat källarkiv. Om du vill installera ett hämtat wheel använder du `python -m pip install ./FILE.whl`. Exempel finns i källarkivet och repot.
 
-Prova exemplet från ett klonat kodförråd:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Verktyget uppskattar tiderna för ord som saknas mellan närliggande träffar. Om manuset och transkriptionen skiljer sig för mycket avbryts körningen utan att någon undertextfil skrivs. För långa projekt kör du verktyget separat för varje kapitel.
+Använd dina filer
+-----------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Installation och fullständiga kommandoalternativ: se README.txt och caption-retime --help.
+Använd UTF-8 för ditt manus. Ordtider från Whisper och WhisperX anges i sekunder. Remotion Caption JSON använder millisekunder. Båda indatafilerna måste motsvara samma inspelning och språk. Skapa utdatakatalogen först. Använd `--force` endast för att ersätta en befintlig utdatafil.
+
+Granska före leverans
+---------------------
+Remotion JSON bevarar det exakta manuset när dess textfragment sammanfogas. SRT och WebVTT grupperar orden i visningsundertexter. Granska alla uppskattade tider. Om det finns för många avvikelser kan du justera ett kortare kapitel och jämföra manuset med ljudet. Kör `caption-retime --help` för alla alternativ.

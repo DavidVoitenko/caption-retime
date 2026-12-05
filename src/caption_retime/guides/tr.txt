@@ -1,14 +1,22 @@
-Altyazı Zamanlamasını Ayarlama
+Caption Retime
+==============
 
-Tamamlanmış bir senaryonun ifadelerini, noktalamasını ve yazımını koruyun; mevcut bir konuşma dökümündeki sözcük zaman damgalarını yeniden kullanın. Her şey yerel olarak çalışır. Senaryo ve kayıt aynı dilde olmalıdır. Bu araç sesi yazıya dökmez ve metni çevirmediği gibi çeviri de yapmaz.
+Son hâline getirdiğiniz metni altyazı metni, mevcut bir konuşma dökümündeki sözcük zamanlarını da zamanlama kaynağı olarak kullanın. Kurulduktan sonra komut yerel olarak çalışır; model veya hesap gerektirmez.
 
-1. Senaryonuzu UTF-8 metin olarak kaydedin. Saniye cinsinden sözcük zaman damgaları içeren Whisper veya WhisperX JSON dosyasını ya da milisaniye cinsinden zamanlar içeren Remotion Caption JSON dosyasını edinin.
-2. Çalıştırın: caption-retime script.txt words.json -o captions.srt
-3. WebVTT için .vtt, Remotion için .json kullanın. Dosyayı düzenleyicinize aktarın ve tahmini zamanlamaları gözden geçirin.
+Kurulum ve deneme
+-----------------
+Python 3.11 veya üzeri gerekir. Sanal ortamda, bir klondan ya da çıkarılmış kaynak arşivinden `python -m pip install .` komutunu kullanın. İndirdiğiniz bir wheel dosyasını kurmak için `python -m pip install ./FILE.whl` komutunu kullanın. Örnekler kaynak arşivinde ve depoda bulunur.
 
-Klonlanmış bir depodaki örneği deneyin:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Araç, eksik sözcüklerin zamanlarını yakındaki eşleşmelere göre tahmin eder. Senaryo ile döküm arasındaki fark çok büyükse altyazı dosyası yazmadan durur. Uzun projelerde aracı her bölüm için ayrı ayrı çalıştırın.
+Dosyalarınızı kullanın
+----------------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Kurulum ve tüm komut seçenekleri için README.txt ve caption-retime --help belgelerine bakın.
+Metniniz için UTF-8 kullanın. Whisper ve WhisperX sözcük zamanlarını saniye cinsinden verir. Remotion Caption JSON milisaniye kullanır. Her iki girdi de aynı kayıt ve dille eşleşmelidir. Önce çıktı dizinini oluşturun. Mevcut bir çıktı dosyasını değiştirmek için `--force` seçeneğini kullanın.
+
+Teslim etmeden önce gözden geçirin
+----------------------------------
+Remotion JSON, metin parçaları birleştirildiğinde metnin aynısını korur. SRT ve WebVTT, sözcükleri ekranda gösterilecek altyazı blokları hâlinde gruplar. Tahmini zamanları gözden geçirin. Farklar çok fazlaysa daha kısa bir bölümü eşleştirip metni sesle karşılaştırın. Tüm seçenekler için `caption-retime --help` komutunu çalıştırın.

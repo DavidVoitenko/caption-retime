@@ -1,14 +1,22 @@
-Dopasowywanie czasu napisów
+Napisy Caption Retime
+=====================
 
-Zachowaj brzmienie, interpunkcję i pisownię gotowego scenariusza, a znaczniki czasu słów wykorzystaj ponownie z istniejącej transkrypcji mowy. Wszystko działa lokalnie. Scenariusz i nagranie muszą być w tym samym języku. To narzędzie nie transkrybuje dźwięku ani nie tłumaczy tekstu.
+Użyj końcowego skryptu jako tekstu napisów, a czasów słów z istniejącej transkrypcji. Po instalacji polecenie działa lokalnie i nie wymaga modelu ani konta.
 
-1. Zapisz scenariusz jako tekst UTF-8. Uzyskaj plik JSON Whisper lub WhisperX ze znacznikami czasu słów w sekundach albo plik Caption JSON Remotion z czasami w milisekundach.
-2. Uruchom: caption-retime script.txt words.json -o captions.srt
-3. Użyj .vtt dla WebVTT albo .json dla Remotion. Zaimportuj plik do edytora i sprawdź wszystkie szacunkowe czasy.
+Instalacja i pierwsze użycie
+----------------------------
+Wymagany Python 3.11 lub nowszy. W środowisku wirtualnym użyj `python -m pip install .` ze sklonowanego repozytorium lub rozpakowanego archiwum. Pobrany wheel zainstaluj przez `python -m pip install ./FILE.whl`. Przykłady są w archiwum i repozytorium.
 
-Wypróbuj przykład ze sklonowanego repozytorium:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Narzędzie szacuje czasy brakujących słów na podstawie pobliskich dopasowań. Jeśli scenariusz i transkrypcja różnią się zbyt mocno, narzędzie zatrzymuje działanie i nie zapisuje pliku napisów. W przypadku długich projektów uruchamiaj narzędzie osobno dla każdego rozdziału.
+Użyj własnych plików
+--------------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Instalacja i pełna lista opcji polecenia: zob. README.txt i caption-retime --help.
+Skrypt zapisz w UTF-8. Czasy słów Whisper i WhisperX są w sekundach, a Remotion Caption JSON używa milisekund. Oba wejścia muszą odpowiadać temu samemu nagraniu i językowi. Najpierw utwórz katalog wyjściowy. `--force` służy wyłącznie do zastępowania istniejącego pliku.
+
+Sprawdź przed przekazaniem
+--------------------------
+Po połączeniu fragmentów tekstu JSON Remotion zachowuje dokładny skrypt. SRT i WebVTT grupują słowa w plansze napisów. Sprawdź oszacowane czasy. Przy dużych rozbieżnościach wyrównaj krótszy rozdział i porównaj skrypt z dźwiękiem. Wszystkie opcje pokazuje `caption-retime --help`.

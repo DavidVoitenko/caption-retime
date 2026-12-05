@@ -1,14 +1,22 @@
-Recalage des sous-titres
+Recaler les sous-titres
+=======================
 
-Conservez la formulation, la ponctuation et l’orthographe d’un script finalisé, et réutilisez les horodatages des mots d’une transcription vocale existante. Tout s’exécute localement. Le script et l’enregistrement doivent être dans la même langue. Cet outil ne transcrit pas l’audio et ne traduit pas le texte.
+Utilisez votre script final comme texte des sous-titres et les minutages des mots d’une transcription vocale existante. Une fois installé, l’outil fonctionne localement sans modèle ni compte.
 
-1. Enregistrez votre script au format texte UTF-8. Obtenez un fichier JSON Whisper ou WhisperX avec des horodatages par mot en secondes, ou un fichier JSON de sous-titres Remotion avec des temps en millisecondes.
-2. Exécutez : caption-retime script.txt words.json -o captions.srt
-3. Utilisez .vtt pour WebVTT ou .json pour Remotion. Importez le fichier dans votre éditeur et vérifiez les temps estimés.
+Installer et essayer
+--------------------
+Python 3.11 ou ultérieur est requis. Dans un environnement virtuel, installez avec `python -m pip install .` depuis un clone ou une archive source décompressée. Pour un fichier wheel téléchargé, utilisez `python -m pip install ./FILE.whl`. Les exemples sont dans l’archive source et le dépôt.
 
-Essayez l’exemple d’un dépôt cloné :
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-L’outil estime les temps des mots manquants entre des correspondances proches. Si le script et la transcription sont trop différents, il s’arrête sans écrire de fichier de sous-titres. Pour les projets longs, exécutez l’outil séparément pour chaque chapitre.
+Utiliser vos fichiers
+---------------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Installation et options complètes de la commande : consultez README.txt et caption-retime --help.
+Utilisez UTF-8 pour votre script. Les minutages des mots de Whisper et WhisperX sont en secondes. Remotion Caption JSON utilise les millisecondes. Les deux entrées doivent correspondre au même enregistrement et à la même langue. Créez d’abord le répertoire de sortie. Utilisez `--force` uniquement pour remplacer un fichier de sortie existant.
+
+Vérifier avant livraison
+------------------------
+Remotion JSON conserve le script exact lorsque ses fragments de texte sont réunis. SRT et WebVTT regroupent les mots en séquences affichées. Vérifiez les minutages estimés. S’il y a trop d’écarts, recalez un chapitre plus court et comparez le script à l’audio. `caption-retime --help` affiche toutes les options.

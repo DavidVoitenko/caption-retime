@@ -1,14 +1,18 @@
-Ajuste de tiempos de subtítulos
+Caption Retime
 
-Conserva la redacción, la puntuación y la ortografía de un guion terminado y reutiliza las marcas de tiempo por palabra de una transcripción de voz existente. Todo se ejecuta localmente. El guion y la grabación deben estar en el mismo idioma. Esta herramienta no transcribe audio ni traduce texto.
+Usa el guion final como texto de los subtítulos y los tiempos por palabra de una transcripción de voz existente. Una vez instalado, el comando se ejecuta localmente y no necesita modelos ni cuentas.
 
-1. Guarda tu guion como texto UTF-8. Obtén un JSON de Whisper o WhisperX con marcas de tiempo por palabra en segundos, o un JSON de subtítulos de Remotion con tiempos en milisegundos.
-2. Ejecuta: caption-retime script.txt words.json -o captions.srt
-3. Usa .vtt para WebVTT o .json para Remotion. Importa el archivo en tu editor y revisa los tiempos estimados.
+Instalación y prueba
+Requiere Python 3.11 o posterior. En un entorno virtual, usa `python -m pip install .` desde un clon o un archivo de código fuente extraído. Para instalar un wheel descargado, usa `python -m pip install ./FILE.whl`. Los ejemplos están en el archivo de código fuente y en el repositorio.
 
-Prueba el ejemplo de un repositorio clonado:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-La herramienta estima los tiempos de las palabras que faltan entre coincidencias cercanas. Si el guion y la transcripción difieren demasiado, se detiene sin escribir un archivo de subtítulos. En proyectos largos, ejecuta la herramienta por separado para cada capítulo.
+Usa tus archivos
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Instalación y opciones completas del comando: consulta README.txt y caption-retime --help.
+Guarda el guion en UTF-8. Los tiempos por palabra de Whisper y WhisperX se expresan en segundos. Remotion Caption JSON usa milisegundos. Ambos archivos de entrada deben corresponder a la misma grabación y al mismo idioma. Crea primero el directorio de salida. Usa `--force` solo para reemplazar un archivo de salida existente.
+
+Revisión antes de la entrega
+Remotion JSON conserva el guion exacto cuando unes sus fragmentos de texto. SRT y WebVTT agrupan las palabras en subtítulos visibles. Revisa los tiempos estimados. Si hay demasiadas diferencias, alinea un capítulo más corto y compara el guion con el audio. Ejecuta `caption-retime --help` para ver todas las opciones.

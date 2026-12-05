@@ -1,14 +1,18 @@
-Ajuste de tempo das legendas
+Caption Retime
 
-Mantenha a redação, a pontuação e a ortografia de um roteiro finalizado e reutilize os tempos por palavra de uma transcrição de fala existente. Tudo é executado localmente. O roteiro e a gravação devem estar no mesmo idioma. Esta ferramenta não transcreve áudio nem traduz texto.
+Use o roteiro final como texto das legendas e os tempos por palavra de uma transcrição de fala existente. Depois de instalado, o comando é executado localmente e não precisa de modelo nem de conta.
 
-1. Salve seu roteiro como texto UTF-8. Obtenha um JSON do Whisper ou WhisperX com tempos por palavra em segundos, ou um JSON de legendas do Remotion com tempos em milissegundos.
-2. Execute: caption-retime script.txt words.json -o captions.srt
-3. Use .vtt para WebVTT ou .json para Remotion. Importe o arquivo no seu editor e revise os tempos estimados.
+Instalação e teste
+Requer Python 3.11 ou posterior. Em um ambiente virtual, use `python -m pip install .` a partir de um clone ou de um arquivo de código-fonte extraído. Para instalar um wheel baixado, use `python -m pip install ./FILE.whl`. Os exemplos estão no arquivo de código-fonte e no repositório.
 
-Experimente o exemplo de um repositório clonado:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-A ferramenta estima os tempos das palavras ausentes entre correspondências próximas. Se o roteiro e a transcrição forem diferentes demais, ela para sem gravar um arquivo de legendas. Em projetos longos, execute a ferramenta separadamente para cada capítulo.
+Use seus arquivos
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Instalação e opções completas do comando: consulte README.txt e caption-retime --help.
+Salve o roteiro em UTF-8. Os tempos por palavra do Whisper e do WhisperX são expressos em segundos. O Remotion Caption JSON usa milissegundos. Os dois arquivos de entrada devem corresponder à mesma gravação e ao mesmo idioma. Crie primeiro o diretório de saída. Use `--force` somente para substituir um arquivo de saída existente.
+
+Revisão antes da entrega
+O Remotion JSON mantém o roteiro exato quando você junta os fragmentos de texto. SRT e WebVTT agrupam as palavras em legendas exibidas na tela. Revise os tempos estimados. Se houver diferenças demais, alinhe um capítulo mais curto e confira o roteiro com o áudio. Execute `caption-retime --help` para ver todas as opções.

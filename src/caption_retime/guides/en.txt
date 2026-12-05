@@ -1,14 +1,22 @@
-Caption Retiming
+Caption Retime
+==============
 
-Keep the wording, punctuation and spelling of a finished script and reuse word timestamps from an existing speech transcript. Everything runs locally. The script and recording must be in the same language. This tool neither transcribes audio nor translates text.
+Use your final script as the subtitle text and word timings from an existing speech transcript. Once installed, the command runs locally and needs no model or account.
 
-1. Save your script as UTF-8 text. Obtain Whisper or WhisperX JSON with word timestamps in seconds, or Remotion Caption JSON with times in milliseconds.
-2. Run: caption-retime script.txt words.json -o captions.srt
-3. Use .vtt for WebVTT or .json for Remotion. Import the file into your editor and review any estimated timings.
+Install and try
+---------------
+Requires Python 3.11 or later. In a virtual environment, use `python -m pip install .` from a clone or an extracted source archive. To install a downloaded wheel instead, use `python -m pip install ./FILE.whl`. Examples are in the source archive and repository.
 
-Try the sample from a cloned repository:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-The tool estimates times for missing words between nearby matches. If the script and transcript differ too much, it stops without writing a subtitle file. For long projects, run the tool separately on each chapter.
+Use your files
+--------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Installation and full command options: see README.txt and caption-retime --help.
+Use UTF-8 for your script. Whisper and WhisperX word times are in seconds. Remotion Caption JSON uses milliseconds. Both inputs must correspond to the same recording and language. Create the output directory first. Use `--force` only to replace an existing output file.
+
+Review before delivery
+----------------------
+Remotion JSON keeps the exact script when you join its text fragments. SRT and WebVTT group the words into display cues. Review any estimated times. If there are too many differences, align a shorter chapter and check the script against the audio. Run `caption-retime --help` for all options.

@@ -1,14 +1,22 @@
-Pag-aayos ng Oras ng Caption
+Caption Retime
+==============
 
-Panatilihin ang pagkakasabi, bantas, at baybay ng pinal na script, at gamitin muli ang mga timestamp ng salita mula sa kasalukuyang transcript ng pagsasalita. Lokal na tumatakbo ang lahat. Dapat iisa ang wika ng script at recording. Hindi nagsasalin ng audio tungo sa teksto ang tool na ito, at hindi rin ito nagsasalin ng teksto.
+Gamitin ang pinal na script bilang teksto ng subtitle at ang mga tiyempo ng salita mula sa dati nang transcript ng pagsasalita. Kapag na-install na, lokal na tumatakbo ang command at hindi nangangailangan ng modelo o account.
 
-1. I-save ang script bilang UTF-8 na teksto. Kumuha ng Whisper o WhisperX JSON na may mga timestamp ng salita sa segundo, o Remotion Caption JSON na may mga oras sa millisecond.
-2. Patakbuhin: caption-retime script.txt words.json -o captions.srt
-3. Gamitin ang .vtt para sa WebVTT o .json para sa Remotion. I-import ang file sa editor mo at suriin ang mga tinantiyang oras.
+Mag-install at sumubok
+----------------------
+Kailangan ang Python 3.11 o mas bago. Sa isang virtual environment, gamitin ang `python -m pip install .` mula sa clone o na-extract na source archive. Para mag-install ng na-download na wheel, gamitin ang `python -m pip install ./FILE.whl`. Nasa source archive at repository ang mga halimbawa.
 
-Subukan ang sample mula sa isang na-clone na repository:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Tinatantiya ng tool ang mga oras ng nawawalang salita batay sa mga katugmang salitang malapit dito. Kung masyadong magkaiba ang script at transcript, hihinto ito nang hindi nagsusulat ng subtitle file. Para sa mahahabang proyekto, patakbuhin nang hiwalay ang tool para sa bawat kabanata.
+Gamitin ang mga file mo
+-----------------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Para sa pag-install at buong listahan ng mga opsyon ng command, tingnan ang README.txt at caption-retime --help.
+Gumamit ng UTF-8 para sa script mo. Nasa segundo ang mga oras ng salita sa Whisper at WhisperX. Nasa millisecond naman ang Remotion Caption JSON. Dapat tumugma ang dalawang input sa iisang recording at wika. Gumawa muna ng output directory. Gamitin lang ang `--force` para palitan ang dati nang output file.
+
+Suriin bago ihatid
+------------------
+Eksaktong script ang mapapanatili sa Remotion JSON kapag pinagsama ang mga text fragment nito. Pinagpupangkat ng SRT at WebVTT ang mga salita bilang mga cue na ipapakita. Suriin ang anumang tinantiyang oras. Kung napakaraming pagkakaiba, ihanay ang mas maikling kabanata at ihambing ang script sa audio. Patakbuhin ang `caption-retime --help` para makita ang lahat ng opsyon.

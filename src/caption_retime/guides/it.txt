@@ -1,14 +1,22 @@
-Ritocco dei tempi dei sottotitoli
+Ritardare i sottotitoli
+======================
 
-Mantieni la formulazione, la punteggiatura e l’ortografia di uno script completato e riutilizza i timestamp delle parole di una trascrizione vocale esistente. Tutto viene eseguito localmente. Lo script e la registrazione devono essere nella stessa lingua. Questo strumento non trascrive l’audio né traduce il testo.
+Usa il tuo copione definitivo come testo dei sottotitoli e i tempi delle parole da una trascrizione vocale esistente. Una volta installato, il comando viene eseguito localmente e non richiede modelli né account.
 
-1. Salva lo script come testo UTF-8. Procurati un file JSON di Whisper o WhisperX con timestamp delle parole in secondi, oppure un file JSON di sottotitoli Remotion con tempi in millisecondi.
-2. Esegui: caption-retime script.txt words.json -o captions.srt
-3. Usa .vtt per WebVTT o .json per Remotion. Importa il file nel tuo editor e controlla i tempi stimati.
+Installazione e prova
+---------------------
+Richiede Python 3.11 o versioni successive. In un ambiente virtuale, esegui `python -m pip install .` da una copia clonata o da un archivio sorgente estratto. Per installare un wheel scaricato, usa `python -m pip install ./FILE.whl`. Gli esempi si trovano nell'archivio sorgente e nel repository.
 
-Prova l’esempio da un repository clonato:
   caption-retime examples/script.txt examples/words.json -o demo.srt
 
-Lo strumento stima i tempi delle parole mancanti tra corrispondenze vicine. Se lo script e la trascrizione differiscono troppo, si arresta senza scrivere un file di sottotitoli. Per i progetti lunghi, esegui lo strumento separatamente per ogni capitolo.
+Usa i tuoi file
+---------------
+  caption-retime script.txt timed-words.json -o captions.srt
+  caption-retime script.txt timed-words.json -o captions.vtt
+  caption-retime script.txt timed-words.json -o captions.json
 
-Installazione e opzioni complete del comando: consulta README.txt e caption-retime --help.
+Usa UTF-8 per il copione. I tempi delle parole di Whisper e WhisperX sono espressi in secondi. Remotion Caption JSON usa i millisecondi. Entrambi gli input devono corrispondere alla stessa registrazione e alla stessa lingua. Crea prima la directory di output. Usa `--force` solo per sostituire un file di output esistente.
+
+Controlla prima della consegna
+------------------------------
+Remotion JSON conserva il copione esatto quando unisci i suoi frammenti di testo. SRT e WebVTT raggruppano le parole in cue di visualizzazione. Controlla tutti i tempi stimati. Se le differenze sono numerose, allinea un capitolo più breve e confronta il copione con l'audio. Esegui `caption-retime --help` per tutte le opzioni.
