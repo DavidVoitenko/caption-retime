@@ -31,4 +31,4 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-caption_retime = ["guides/*.txt"]
+"caption_retime.guides" = ["*.txt"]

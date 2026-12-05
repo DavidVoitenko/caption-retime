@@ -180,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     if args.guide:
-        guide = files("caption_retime").joinpath("guides", f"{args.guide}.txt")
+        guide = files("caption_retime.guides").joinpath(f"{args.guide}.txt")
         print(guide.read_text(encoding="utf-8"), end="")
         return 0
     if args.transcript is None or args.timings is None or args.output is None:
