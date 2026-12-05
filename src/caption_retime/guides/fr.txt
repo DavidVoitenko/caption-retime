@@ -1,0 +1,14 @@
+Recalage des sous-titres
+
+Conservez la formulation, la ponctuation et l’orthographe d’un script finalisé, et réutilisez les horodatages des mots d’une transcription vocale existante. Tout s’exécute localement. Le script et l’enregistrement doivent être dans la même langue. Cet outil ne transcrit pas l’audio et ne traduit pas le texte.
+
+1. Enregistrez votre script au format texte UTF-8. Obtenez un fichier JSON Whisper ou WhisperX avec des horodatages par mot en secondes, ou un fichier JSON de sous-titres Remotion avec des temps en millisecondes.
+2. Exécutez : caption-retime script.txt words.json -o captions.srt
+3. Utilisez .vtt pour WebVTT ou .json pour Remotion. Importez le fichier dans votre éditeur et vérifiez les temps estimés.
+
+Essayez l’exemple d’un dépôt cloné :
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+L’outil estime les temps des mots manquants entre des correspondances proches. Si le script et la transcription sont trop différents, il s’arrête sans écrire de fichier de sous-titres. Pour les projets longs, exécutez l’outil séparément pour chaque chapitre.
+
+Installation et options complètes de la commande : consultez README.txt et caption-retime --help.

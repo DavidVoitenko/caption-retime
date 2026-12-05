@@ -1,0 +1,14 @@
+Ondertiteltiming aanpassen
+
+Behoud de formulering, interpunctie en spelling van een afgerond script en hergebruik de tijdstempels per woord uit een bestaand spraaktranscript. Alles wordt lokaal uitgevoerd. Het script en de opname moeten in dezelfde taal zijn. Deze tool transcribeert geen audio en vertaalt geen tekst.
+
+1. Sla je script op als UTF-8-tekst. Verkrijg een Whisper- of WhisperX-JSON-bestand met tijdstempels per woord in seconden, of een Remotion Caption-JSON-bestand met tijden in milliseconden.
+2. Voer uit: caption-retime script.txt words.json -o captions.srt
+3. Gebruik .vtt voor WebVTT of .json voor Remotion. Importeer het bestand in je editor en controleer geschatte tijden.
+
+Probeer het voorbeeld uit een gekloonde repository:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+De tool schat de tijden voor ontbrekende woorden tussen overeenkomende woorden die dicht bij elkaar liggen. Als het script en transcript te veel verschillen, stopt de tool zonder een ondertitelbestand te schrijven. Voer de tool bij lange projecten afzonderlijk uit voor elk hoofdstuk.
+
+Installatie en alle opdrachtopties: zie README.txt en caption-retime --help.

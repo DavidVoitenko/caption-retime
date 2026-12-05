@@ -1,0 +1,14 @@
+Untertitel-Timing anpassen
+
+Behalte Wortlaut, Zeichensetzung und Rechtschreibung eines fertigen Skripts bei und verwende die Wortzeitstempel eines vorhandenen Sprachtranskripts erneut. Alles läuft lokal. Skript und Aufnahme müssen in derselben Sprache sein. Dieses Tool transkribiert weder Audio noch übersetzt es Text.
+
+1. Speichere dein Skript als UTF-8-Text. Beschaffe eine Whisper- oder WhisperX-JSON-Datei mit Wortzeitstempeln in Sekunden oder eine Remotion-Caption-JSON-Datei mit Zeitangaben in Millisekunden.
+2. Führe aus: caption-retime script.txt words.json -o captions.srt
+3. Verwende .vtt für WebVTT oder .json für Remotion. Importiere die Datei in deinen Editor und überprüfe alle geschätzten Zeitangaben.
+
+Probiere das Beispiel aus einem geklonten Repository aus:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Das Tool schätzt die Zeitangaben für fehlende Wörter zwischen nahe beieinanderliegenden Treffern. Wenn Skript und Transkript zu stark voneinander abweichen, wird der Vorgang ohne eine Untertiteldatei zu schreiben beendet. Führe das Tool bei langen Projekten für jedes Kapitel separat aus.
+
+Installation und vollständige Befehlsoptionen: siehe README.txt und caption-retime --help.

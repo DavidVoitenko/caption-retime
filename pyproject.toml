@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "caption-retime"
+dynamic = ["version"]
+description = "Keep your finished transcript and reuse word timestamps from Whisper or Remotion"
+readme = "README.txt"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Davyd Voitenko"}]
+dependencies = ["pydantic>=2.8,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+caption-retime = "caption_retime.cli:main"
+
+[project.urls]
+Repository = "https://github.com/DavidVoitenko/caption-retime"
+Issues = "https://github.com/DavidVoitenko/caption-retime/issues"
+
+[tool.setuptools.dynamic]
+version = {attr = "caption_retime.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+caption_retime = ["guides/*.txt"]

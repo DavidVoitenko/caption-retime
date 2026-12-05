@@ -1,0 +1,14 @@
+Ajuste de tempo das legendas
+
+Mantenha a redação, a pontuação e a ortografia de um roteiro finalizado e reutilize os tempos por palavra de uma transcrição de fala existente. Tudo é executado localmente. O roteiro e a gravação devem estar no mesmo idioma. Esta ferramenta não transcreve áudio nem traduz texto.
+
+1. Salve seu roteiro como texto UTF-8. Obtenha um JSON do Whisper ou WhisperX com tempos por palavra em segundos, ou um JSON de legendas do Remotion com tempos em milissegundos.
+2. Execute: caption-retime script.txt words.json -o captions.srt
+3. Use .vtt para WebVTT ou .json para Remotion. Importe o arquivo no seu editor e revise os tempos estimados.
+
+Experimente o exemplo de um repositório clonado:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+A ferramenta estima os tempos das palavras ausentes entre correspondências próximas. Se o roteiro e a transcrição forem diferentes demais, ela para sem gravar um arquivo de legendas. Em projetos longos, execute a ferramenta separadamente para cada capítulo.
+
+Instalação e opções completas do comando: consulte README.txt e caption-retime --help.

@@ -1,0 +1,14 @@
+Dopasowywanie czasu napisów
+
+Zachowaj brzmienie, interpunkcję i pisownię gotowego scenariusza, a znaczniki czasu słów wykorzystaj ponownie z istniejącej transkrypcji mowy. Wszystko działa lokalnie. Scenariusz i nagranie muszą być w tym samym języku. To narzędzie nie transkrybuje dźwięku ani nie tłumaczy tekstu.
+
+1. Zapisz scenariusz jako tekst UTF-8. Uzyskaj plik JSON Whisper lub WhisperX ze znacznikami czasu słów w sekundach albo plik Caption JSON Remotion z czasami w milisekundach.
+2. Uruchom: caption-retime script.txt words.json -o captions.srt
+3. Użyj .vtt dla WebVTT albo .json dla Remotion. Zaimportuj plik do edytora i sprawdź wszystkie szacunkowe czasy.
+
+Wypróbuj przykład ze sklonowanego repozytorium:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Narzędzie szacuje czasy brakujących słów na podstawie pobliskich dopasowań. Jeśli scenariusz i transkrypcja różnią się zbyt mocno, narzędzie zatrzymuje działanie i nie zapisuje pliku napisów. W przypadku długich projektów uruchamiaj narzędzie osobno dla każdego rozdziału.
+
+Instalacja i pełna lista opcji polecenia: zob. README.txt i caption-retime --help.

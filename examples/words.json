@@ -1,0 +1,14 @@
+{
+  "segments": [
+    {"words": [
+      {"word": " welcome", "start": 0.1, "end": 0.42},
+      {"word": " back", "start": 0.42, "end": 0.76}
+    ]},
+    {"words": [
+      {"word": " the", "start": 1.25, "end": 1.37},
+      {"word": " api", "start": 1.56, "end": 1.88},
+      {"word": " is", "start": 1.88, "end": 1.98},
+      {"word": " ready", "start": 1.98, "end": 2.45}
+    ]}
+  ]
+}

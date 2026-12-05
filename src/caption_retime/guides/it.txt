@@ -1,0 +1,14 @@
+Ritocco dei tempi dei sottotitoli
+
+Mantieni la formulazione, la punteggiatura e l’ortografia di uno script completato e riutilizza i timestamp delle parole di una trascrizione vocale esistente. Tutto viene eseguito localmente. Lo script e la registrazione devono essere nella stessa lingua. Questo strumento non trascrive l’audio né traduce il testo.
+
+1. Salva lo script come testo UTF-8. Procurati un file JSON di Whisper o WhisperX con timestamp delle parole in secondi, oppure un file JSON di sottotitoli Remotion con tempi in millisecondi.
+2. Esegui: caption-retime script.txt words.json -o captions.srt
+3. Usa .vtt per WebVTT o .json per Remotion. Importa il file nel tuo editor e controlla i tempi stimati.
+
+Prova l’esempio da un repository clonato:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Lo strumento stima i tempi delle parole mancanti tra corrispondenze vicine. Se lo script e la trascrizione differiscono troppo, si arresta senza scrivere un file di sottotitoli. Per i progetti lunghi, esegui lo strumento separatamente per ogni capitolo.
+
+Installazione e opzioni complete del comando: consulta README.txt e caption-retime --help.

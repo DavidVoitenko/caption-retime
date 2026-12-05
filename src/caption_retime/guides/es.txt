@@ -1,0 +1,14 @@
+Ajuste de tiempos de subtítulos
+
+Conserva la redacción, la puntuación y la ortografía de un guion terminado y reutiliza las marcas de tiempo por palabra de una transcripción de voz existente. Todo se ejecuta localmente. El guion y la grabación deben estar en el mismo idioma. Esta herramienta no transcribe audio ni traduce texto.
+
+1. Guarda tu guion como texto UTF-8. Obtén un JSON de Whisper o WhisperX con marcas de tiempo por palabra en segundos, o un JSON de subtítulos de Remotion con tiempos en milisegundos.
+2. Ejecuta: caption-retime script.txt words.json -o captions.srt
+3. Usa .vtt para WebVTT o .json para Remotion. Importa el archivo en tu editor y revisa los tiempos estimados.
+
+Prueba el ejemplo de un repositorio clonado:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+La herramienta estima los tiempos de las palabras que faltan entre coincidencias cercanas. Si el guion y la transcripción difieren demasiado, se detiene sin escribir un archivo de subtítulos. En proyectos largos, ejecuta la herramienta por separado para cada capítulo.
+
+Instalación y opciones completas del comando: consulta README.txt y caption-retime --help.

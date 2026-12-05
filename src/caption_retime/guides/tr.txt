@@ -1,0 +1,14 @@
+Altyazı Zamanlamasını Ayarlama
+
+Tamamlanmış bir senaryonun ifadelerini, noktalamasını ve yazımını koruyun; mevcut bir konuşma dökümündeki sözcük zaman damgalarını yeniden kullanın. Her şey yerel olarak çalışır. Senaryo ve kayıt aynı dilde olmalıdır. Bu araç sesi yazıya dökmez ve metni çevirmediği gibi çeviri de yapmaz.
+
+1. Senaryonuzu UTF-8 metin olarak kaydedin. Saniye cinsinden sözcük zaman damgaları içeren Whisper veya WhisperX JSON dosyasını ya da milisaniye cinsinden zamanlar içeren Remotion Caption JSON dosyasını edinin.
+2. Çalıştırın: caption-retime script.txt words.json -o captions.srt
+3. WebVTT için .vtt, Remotion için .json kullanın. Dosyayı düzenleyicinize aktarın ve tahmini zamanlamaları gözden geçirin.
+
+Klonlanmış bir depodaki örneği deneyin:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Araç, eksik sözcüklerin zamanlarını yakındaki eşleşmelere göre tahmin eder. Senaryo ile döküm arasındaki fark çok büyükse altyazı dosyası yazmadan durur. Uzun projelerde aracı her bölüm için ayrı ayrı çalıştırın.
+
+Kurulum ve tüm komut seçenekleri için README.txt ve caption-retime --help belgelerine bakın.

@@ -1,0 +1,14 @@
+Caption Retiming
+
+Keep the wording, punctuation and spelling of a finished script and reuse word timestamps from an existing speech transcript. Everything runs locally. The script and recording must be in the same language. This tool neither transcribes audio nor translates text.
+
+1. Save your script as UTF-8 text. Obtain Whisper or WhisperX JSON with word timestamps in seconds, or Remotion Caption JSON with times in milliseconds.
+2. Run: caption-retime script.txt words.json -o captions.srt
+3. Use .vtt for WebVTT or .json for Remotion. Import the file into your editor and review any estimated timings.
+
+Try the sample from a cloned repository:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+The tool estimates times for missing words between nearby matches. If the script and transcript differ too much, it stops without writing a subtitle file. For long projects, run the tool separately on each chapter.
+
+Installation and full command options: see README.txt and caption-retime --help.

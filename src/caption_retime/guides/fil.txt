@@ -1,0 +1,14 @@
+Pag-aayos ng Oras ng Caption
+
+Panatilihin ang pagkakasabi, bantas, at baybay ng pinal na script, at gamitin muli ang mga timestamp ng salita mula sa kasalukuyang transcript ng pagsasalita. Lokal na tumatakbo ang lahat. Dapat iisa ang wika ng script at recording. Hindi nagsasalin ng audio tungo sa teksto ang tool na ito, at hindi rin ito nagsasalin ng teksto.
+
+1. I-save ang script bilang UTF-8 na teksto. Kumuha ng Whisper o WhisperX JSON na may mga timestamp ng salita sa segundo, o Remotion Caption JSON na may mga oras sa millisecond.
+2. Patakbuhin: caption-retime script.txt words.json -o captions.srt
+3. Gamitin ang .vtt para sa WebVTT o .json para sa Remotion. I-import ang file sa editor mo at suriin ang mga tinantiyang oras.
+
+Subukan ang sample mula sa isang na-clone na repository:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Tinatantiya ng tool ang mga oras ng nawawalang salita batay sa mga katugmang salitang malapit dito. Kung masyadong magkaiba ang script at transcript, hihinto ito nang hindi nagsusulat ng subtitle file. Para sa mahahabang proyekto, patakbuhin nang hiwalay ang tool para sa bawat kabanata.
+
+Para sa pag-install at buong listahan ng mga opsyon ng command, tingnan ang README.txt at caption-retime --help.

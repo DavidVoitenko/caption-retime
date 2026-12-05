@@ -1,0 +1,14 @@
+Penyesuaian Waktu Caption
+
+Pertahankan pilihan kata, tanda baca, dan ejaan naskah yang sudah selesai, lalu gunakan kembali stempel waktu kata dari transkrip ucapan yang sudah ada. Semuanya berjalan secara lokal. Naskah dan rekaman harus menggunakan bahasa yang sama. Alat ini tidak mentranskripsikan audio maupun menerjemahkan teks.
+
+1. Simpan naskah sebagai teks UTF-8. Dapatkan file JSON Whisper atau WhisperX dengan stempel waktu kata dalam detik, atau file Caption JSON Remotion dengan waktu dalam milidetik.
+2. Jalankan: caption-retime script.txt words.json -o captions.srt
+3. Gunakan .vtt untuk WebVTT atau .json untuk Remotion. Impor file ke editor Anda dan periksa semua perkiraan waktu.
+
+Coba contoh dari repositori yang telah diklon:
+  caption-retime examples/script.txt examples/words.json -o demo.srt
+
+Alat ini memperkirakan waktu untuk kata yang hilang berdasarkan kecocokan di sekitarnya. Jika naskah dan transkrip terlalu berbeda, alat akan berhenti tanpa menulis file subtitle. Untuk proyek panjang, jalankan alat secara terpisah untuk setiap bab.
+
+Petunjuk instalasi dan semua opsi perintah: lihat README.txt dan caption-retime --help.
